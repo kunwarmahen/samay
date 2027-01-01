@@ -666,10 +666,12 @@ def _get_json(url: str, token: str, timeout: float) -> dict:
 
 def doctor_said(data: dict) -> str:
     """The doctor's answer in words: what's new first, each with its fix;
-    NOTHING NEW when nothing red or amber is."""
+    then, on the day a week it says so, what has been wrong for a week or
+    more (``still``). NOTHING NEW when there is neither."""
     news = data.get("news") or {}
     new = [x for x in news.get("new") or [] if x.get("level") in ("red", "amber")]
     gone = news.get("gone") or []
+    still = news.get("still") or []
     head = (f"{data.get('red', 0)} to fix, {data.get('amber', 0)} worth a look, "
             f"{data.get('green', 0)} fine")
     lines = []
@@ -681,9 +683,16 @@ def doctor_said(data: dict) -> str:
     if gone:
         lines.append("Fixed since last time: " + "; ".join(
             f"{x.get('about')}: {x.get('said')}" for x in gone))
-    if not new:
+    if still:
+        lines.append("Still wrong, a week or more (said once a week):")
+        for x in still:
+            lines.append(f"· {x.get('about')}: {x.get('said')}"
+                         + (f" ({x['days']} days)" if x.get("days") else ""))
+            if x.get("fix"):
+                lines.append(f"  fix: {x['fix']}")
+    if not new and not still:
         return "\n".join(["NOTHING NEW", head + ".", *lines])
-    return "\n".join([f"{head}. New since last time:", *lines])
+    return "\n".join([f"{head}. New since last time:" if new else f"{head}.", *lines])
 
 
 def read_tests(out: str, err: str) -> RunResult:

@@ -71,6 +71,9 @@ fresh.
 
 * No choice of hour on Sarathi's button (07:30). Change the schedule on
   Samay's page.
+* It says an old problem again only once a week: the doctor's `still`
+  lines, there for a week or more, each with its days. In between they
+  are only counted.
 * Each person behind Dvara doesn't get their own doctor. The house has
   one owner, and the doctor's lines are the owner's to act on.
 

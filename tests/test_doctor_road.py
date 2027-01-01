@@ -54,6 +54,14 @@ def test_a_new_green_line_is_not_news_but_a_fix_is_mentioned():
     assert is_quiet(text) and "Fixed since last time: phone" in text
 
 
+def test_what_is_still_wrong_is_said_on_its_day():
+    data = answer(red=1)
+    data["news"]["still"] = [{**STOPPED, "days": 9}]
+    text = doctor_said(data)
+    assert not is_quiet(text) and "New since last time" not in text
+    assert "· dvara: stopped (9 days)" in text and "fix: sarathi up" in text
+
+
 def test_no_doctor_to_ask_is_a_failed_run_that_says_why():
     result = DoctorRunner(url="", token="").run(schedule(runner="doctor"), "x")
     assert not result.ok and "sarathi up" in result.detail
