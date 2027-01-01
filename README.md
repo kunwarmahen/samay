@@ -492,7 +492,8 @@ samay add "the house, checked by Sarathi's doctor" --when "at 07:30" --runner do
 
 The doctor says what's new since it was last asked this way. A morning
 with nothing newly red or amber is `NOTHING NEW`, so a phone left
-unplugged all week is told once. Something new is sent with its fix,
+unplugged is told once, and then once a week, in a list of what has been
+wrong for a week or more. Something new is sent with its fix,
 and what was fixed since is mentioned. A doctor that can't be reached is
 a failed run that says why. On Samay's page it's Run: *Sarathi's doctor*,
 and Sarathi's Settings → Check has **Check every morning**. See
@@ -680,7 +681,7 @@ src/samay/
 ## Status
 
 The clock, the records, the rules above, all four roads, the page and the
-agent's tools all work, and are covered by 294 tests. The API is not
+agent's tools all work, and are covered by 295 tests. The API is not
 stable.
 
 Not here yet:
