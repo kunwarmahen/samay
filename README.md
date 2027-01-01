@@ -1,5 +1,7 @@
 # samay — the clock that asks your agent to do something later
 
+[![tests](https://github.com/kunwarmahen/samay/actions/workflows/tests.yml/badge.svg)](https://github.com/kunwarmahen/samay/actions/workflows/tests.yml)
+
 "Check my email every two hours and tell me if anything needs me."
 "Every weekday at 8, see what's new on my X timeline."
 
