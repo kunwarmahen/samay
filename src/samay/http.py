@@ -38,8 +38,8 @@ schedules or add one that runs every five minutes. The token is
 the token after a ``#`` -- the part of an address a browser never sends
 to a server, so it is in no log -- and the page keeps it for next time.
 
-THE PAGE ITSELF NEEDS NO TOKEN. It is one static file with no data in
-it; everything it shows, it asks the API for. No CORS headers are sent,
+THE PAGE ITSELF NEEDS NO TOKEN. It is a few static files with no data in
+them; everything it shows, it asks the API for. No CORS headers are sent,
 so a page on another site cannot read an answer even if it could send
 a request -- and it cannot send one with the token, which it does not
 have.
@@ -309,12 +309,19 @@ def public_address(raw: str | None) -> str | None:
     return raw.rstrip("/") + "/"
 
 
-def page() -> bytes:
-    return files("samay").joinpath("static/index.html").read_bytes()
+#: The page's files, each by the address it is served at: nothing else in
+#: the folder is, and nothing is asked of anyone else.
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/index.html": ("index.html", "text/html; charset=utf-8"),
+          "/house.css": ("house.css", "text/css; charset=utf-8"),
+          "/house.js": ("house.js", "text/javascript; charset=utf-8"),
+          "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          **{f"/fonts/{n}.woff2": (f"fonts/{n}.woff2", "font/woff2")
+             for n in ("mulish", "cormorant", "tiro-titles", "noto-hindi")}}
 
 
-def favicon() -> bytes:
-    return files("samay").joinpath("static/favicon.svg").read_bytes()
+def static(name: str) -> bytes:
+    return files("samay").joinpath("static", name).read_bytes()
 
 
 class SamayServer:
@@ -367,11 +374,12 @@ def _handler(server: SamayServer):
         def log_message(self, *args):        # the clock's log is the log
             pass
 
-        def _send(self, status: int, body: bytes, kind: str) -> None:
+        def _send(self, status: int, body: bytes, kind: str,
+                  keep: str = "no-store") -> None:
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", keep)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
@@ -386,10 +394,10 @@ def _handler(server: SamayServer):
 
         def _dispatch(self, method: str) -> None:
             url = urlparse(self.path)
-            if method == "GET" and url.path in ("/", "/index.html"):
-                return self._send(200, page(), "text/html; charset=utf-8")
-            if method == "GET" and url.path == "/favicon.svg":
-                return self._send(200, favicon(), "image/svg+xml")
+            if method == "GET" and url.path in STATIC:
+                name, kind = STATIC[url.path]
+                return self._send(200, static(name), kind,
+                                  "max-age=604800" if kind == "font/woff2" else "no-store")
             if not url.path.startswith("/api/"):
                 return self._json(404, {"detail": "not found"})
             if not self._authorized():

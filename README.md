@@ -188,10 +188,11 @@ own journal, the same as it would to your terminal.
 ### The page
 
 `samay serve` also serves a page, at the address it prints. At the top
-is a timeline with *now* in the middle: the last 24 hours on the left,
-a dot for every run that happened, coloured by how it went (done,
-nothing new, needs you, failed), and the next 24 hours on the right, a
-ring for every run due. Each schedule gets its own row, named at the
+is a timeline with *now* in the middle. Each schedule is a line, and its
+runs hang from it: on the left the last 24 hours, a filled mark for every
+run that happened, coloured by how it went (done, nothing new, needs you,
+failed, which also hangs lowest), and on the right the next 24 hours, a
+hollow mark for every run due. Each line is named at the
 left. **Week** stretches both sides to seven days. Drag it sideways to
 look further back (up to 60 days) or ahead (up to 14, as far as Samay
 lists times ahead); zoom with **+** and **−**, a pinch, or Ctrl and the
@@ -199,17 +200,22 @@ wheel, from two hours either side to two weeks. A plain wheel still
 scrolls the page. With the timeline focused, the arrow keys move it,
 **+** and **−** zoom and **0** comes back. Off *now*, the heading names
 the stretch shown and **Now** brings you back; what's drawn is fetched
-for exactly that stretch once you stop moving. Click a past dot and
-that schedule's history opens below; click a ring and the schedule is
-highlighted (a drag that ends on one doesn't open it). Then every schedule: when it next runs, what it does, how its last run went, and
-why it's paused if it is. Each one has **Run now**, **Pause** or
-**Resume**, **Time**, **Change**, **History** (every run, with the full
-answer behind a click), and **Delete**. **New schedule** says your *when*
-back in words as you type it, before anything is saved, and so does
-**Change**: it opens under the schedule with what it does, when, and when
-it tells you, and **Save changes** sends only what you changed.
+for exactly that stretch once you stop moving. Click a past mark and
+that schedule's history opens below; click one to come and the schedule is
+highlighted (a drag that ends on one doesn't open it). Then every
+schedule: what it does, how often, when it next runs, how its last run
+went, and why it's paused if something other than you paused it. Each one
+has **Run now**, **Pause** or **Resume**, **Change** and **History**
+(every run, with the full answer behind a click). **New schedule** says
+your *when* back in words as you type it, before anything is saved, and so
+does **Change**: it opens under the schedule with what it does, when, when
+it tells you and how many minutes each run may take, and **Save changes**
+sends only what you changed. **Delete** is in there too.
 
-![Samay's page: a timeline with now in the middle — yesterday's mail checks as coloured dots on the left, the next day's runs as gold rings on the right, a row per schedule — then three schedules with their next times and last runs](docs/page.png)
+Opened from Sarathi's page, it has Sarathi's menu beside it
+([notes/18](notes/18-the-houses-look.md)).
+
+![Samay's page: the house's menu at the left, then a timeline with now in the middle, each schedule a line with its past runs hanging from it in colour and its coming ones hollow, then the schedules with how often, when next and how the last run went](docs/page.png)
 
 It listens on localhost only (`--host` to change that, `--port` for
 another port, `--port 0` for no page), and every request behind it
@@ -228,7 +234,7 @@ GET    /api/schedules?ahead=DAYS        every schedule, its last run, its times 
 POST   /api/preview      {when, tz}     the sentence, before anything is saved
 POST   /api/schedules    {prompt, when, notify, allow_tools, runner, agent, as, time_limit}
 POST   /api/schedules/ID/pause | /resume | /run      (run answers 202 at once)
-POST   /api/schedules/ID/limits  {time_limit, wait}  more time from its next run (the page's Time button)
+POST   /api/schedules/ID/limits  {time_limit, wait}  more time from its next run (the page's Change)
 POST   /api/schedules/ID/edit    {prompt?, when?, tz?, notify?, phone_name?}  changed in place (the page's Change)
 DELETE /api/schedules/ID[?keep_runs=1]
 GET    /api/runs?schedule=ID&limit=N&since=ISO   newest first; since keeps runs at or after a time
@@ -362,7 +368,7 @@ If a schedule is paused (see below), you're always told, whatever
 | A site needs you to sign in again, or the agent had a question | `needs_person` | **pauses the schedule** and tells you what's needed |
 | It finished, but a tool it reached for wasn't allowed (or you said no) | `refused` | tells you what wasn't allowed and how to allow it (whatever `--notify` says, unless `never`); the schedule goes on |
 | It failed 3 times in a row | `failed` | **pauses the schedule** and tells you |
-| It ran past its time limit (default 10 minutes, plus the schedule's `wait` when it can ask) | `timed_out` | stops it, browser and all; on the Dvara road the turn may still finish there, and Dvara sends you its answer when it does (unless `--notify never`). Give it longer with `samay limits ID --time-limit SECONDS`, the schedule's **Time** button on the page, or ask your agent |
+| It ran past its time limit (default 10 minutes, plus the schedule's `wait` when it can ask) | `timed_out` | stops it, browser and all; on the Dvara road the turn may still finish there, and Dvara sends you its answer when it does (unless `--notify never`). Give it longer with `samay limits ID --time-limit SECONDS`, **Change** on the page, or ask your agent |
 | Samay stopped while it ran, and came back soon (within the schedule's grace) | the run's own outcome, its detail *carried on after a restart* | **carries it on from its last step**: Yantra saved every step (`--job`), or Dvara did (`carry_on`); nothing done is done again, and the agent looks again before it acts ([notes/10](notes/10-a-run-a-restart-stopped.md)) |
 | Samay stopped while it ran, longer ago, or with nothing saved | `interrupted` | doesn't run it again |
 
@@ -664,7 +670,9 @@ src/samay/
 │                 Standard library only
 ├── http.py       the page and its JSON API, beside the clock in samay serve:
 │                 a token on every call, localhost by default
-├── static/       the page: one file and its icon, nothing fetched from anywhere
+├── static/       the page (index.html), the look and menu it shares with the
+│                 house (house.css, house.js, fonts/: notes/18), its icon;
+│                 nothing fetched from anywhere
 ├── mcp.py        the agent's tools, for one person (stdio MCP, by hand)
 ├── keeps.py      samay keeps --json: where the schedules and logbook are, for
 │                 Sarathi's backup (samay.keeps.v1), asked before the file opens

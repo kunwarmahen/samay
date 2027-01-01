@@ -5,256 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Samay</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fffef9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="house.css">
 <style>
-/* Samay's page. One accent (marigold, for time: the now-line, the ticks,
-   the one main button) on a cool paper; everything else is ink and lines.
-   No fonts are fetched: this is a local tool and it asks nobody for
-   anything. Light and dark are the same tokens with swapped values. */
-:root {
-  color-scheme: light;
-  --paper:   #f3f5f2;
-  --sheet:   #fbfcfa;
-  --sunk:    #e8ece6;
-  --line:    #d6dcd3;
-  --ink:     #1b211e;
-  --ink-2:   #4d5852;
-  --ink-3:   #6f7a73;
-  --gold:    #c98a00;
-  --gold-ink:#1b1400;
-  --gold-soft: rgba(201, 138, 0, .14);
-  --ok:      #2c7a52;
-  --needs:   #8b3a6f;
-  --needs-soft: rgba(139, 58, 111, .10);
-  --bad:     #b3261e;
-  --quiet:   #7b867f;
-  --focus:   rgba(201, 138, 0, .45);
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-          "Helvetica Neue", Arial, sans-serif;
-  --deva: "Noto Sans Devanagari", "Noto Serif Devanagari", "Mangal",
-          "Kohinoor Devanagari", system-ui, sans-serif;
-  --measure: 880px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #111513; --sheet: #171c19; --sunk: #1f2622; --line: #2c3530;
-    --ink: #e6ebe7; --ink-2: #aab5ae; --ink-3: #85918a;
-    --gold: #e3a92b; --gold-ink: #161000; --gold-soft: rgba(227, 169, 43, .16);
-    --ok: #5cc28c; --needs: #d48bbd; --needs-soft: rgba(212, 139, 189, .12);
-    --bad: #f07b6f; --quiet: #8a958e; --focus: rgba(227, 169, 43, .5);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #111513; --sheet: #171c19; --sunk: #1f2622; --line: #2c3530;
-  --ink: #e6ebe7; --ink-2: #aab5ae; --ink-3: #85918a;
-  --gold: #e3a92b; --gold-ink: #161000; --gold-soft: rgba(227, 169, 43, .16);
-  --ok: #5cc28c; --needs: #d48bbd; --needs-soft: rgba(212, 139, 189, .12);
-  --bad: #f07b6f; --quiet: #8a958e; --focus: rgba(227, 169, 43, .5);
-}
-
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--paper); color: var(--ink);
-  font: 15px/1.5 var(--sans);
-}
-.wrap { max-width: var(--measure); margin: 0 auto; padding: 28px 16px 64px; }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-
-/* -- header ------------------------------------------------------------ */
-header { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
-.mark { font-family: var(--deva); font-size: 56px; line-height: .9;
-        font-weight: 600; letter-spacing: -.01em; }
-.mark .logo { width: .9em; height: .9em; border-radius: 22%; vertical-align: -.06em; margin-right: .22em; }
-.mark small { display: block; font: 14px/1.4 var(--sans); color: var(--ink-3);
-              margin-top: 10px; letter-spacing: 0; font-weight: 400; }
-.state-line { margin-left: auto; text-align: right; color: var(--ink-2);
-              font-size: 14px; max-width: 56ch; }
-.state-line b { color: var(--ink); font-weight: 600; }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-       margin-right: 6px; vertical-align: 1px; background: var(--quiet); }
-.dot.on { background: var(--ok); }
-
-/* -- the day: the one bold thing on the page --------------------------- */
-/* Two sides of one line: what ran (left, filled, coloured by how it went)
-   and what will run (right, gold rings), a row for each schedule. */
-.day { margin: 30px 0 34px; }
-.day-bar { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
-.day-bar h2 { font-size: 14px; font-weight: 600; color: var(--ink-2); margin: 0; }
-.range { margin-left: auto; display: inline-flex; border: 1px solid var(--line);
-         border-radius: 999px; padding: 2px; background: var(--sheet); }
-.range button { border: 0; background: none; border-radius: 999px; padding: 2px 12px;
-                font-size: 13px; color: var(--ink-2); cursor: pointer; }
-.range button[aria-pressed="true"] { background: var(--gold-soft); color: var(--ink);
-                                     font-weight: 600; }
-.zoom { display: inline-flex; gap: 4px; }
-.zoom button { border: 1px solid var(--line); background: var(--sheet); border-radius: 999px;
-               min-width: 28px; height: 26px; padding: 0 9px; font-size: 13px;
-               color: var(--ink-2); cursor: pointer; }
-.zoom button:hover { color: var(--ink); }
-.zoom .to-now[hidden] { display: none; }
-.day-bar { flex-wrap: wrap; }
-.strip .field { cursor: grab; touch-action: pan-y; user-select: none; }
+/* What only Samay's page has; its colours, fonts and menu are house.css. */
+/* -- the day: each schedule is a line, its runs hang from it ---------------- */
+/* Left of now, what ran: filled, coloured by how it went, a failure longer.
+   Right of it, what will: hollow. */
+.day { margin: 0 0 44px; }
+.day-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.day-bar h2 { flex: 1 1 260px; }
+.range, .zoom { display: inline-flex; gap: 2px; }
+.day-bar button { min-width: 40px; min-height: 40px; padding: 4px 14px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid transparent; background: none; color: var(--accent-ink); font-weight: 600; }
+.day-bar button:hover { background: var(--accent-soft); }
+.day-bar button[aria-pressed="true"] { border-color: var(--accent-ink); }
+.zoom button { padding: 4px 8px; }
+.chart { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); column-gap: 18px; }
+.chart .names { padding-top: 24px; }
+.chart .name { height: 42px; line-height: 42px; font-weight: 600; display: block; width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  background: none; border: 0; padding: 0; text-align: left; }
+.chart .name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.chart .name:focus-visible { outline-offset: -3px; }
+.chart .name.paused { color: var(--ink-3); font-weight: 400; }
+.strip { position: relative; padding: 24px 0 28px; }
+.strip .field { position: relative; min-height: 42px; cursor: grab; touch-action: pan-y; user-select: none; }
 .strip.dragging .field { cursor: grabbing; }
-.strip:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-.day .how { margin: 6px 0 0; font-size: 12px; color: var(--ink-3); }
-.chart { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
-         column-gap: 12px; }
-.chart .names { padding-top: 22px; }
-.chart .name { height: 28px; line-height: 28px; font-size: 13px; color: var(--ink-2);
-               white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-               cursor: pointer; background: none; border: 0; padding: 0;
-               text-align: left; width: 100%; display: block; }
-.chart .name:hover { color: var(--ink); }
-.chart .name.paused { color: var(--ink-3); font-style: italic; }
-.strip { position: relative; padding-top: 22px; padding-bottom: 26px; }
-.strip .side { position: absolute; top: 0; font-size: 12px; color: var(--ink-3); }
-.strip .side.past { left: 0; }
-.strip .side.future { right: 0; }
-.strip .field { position: relative; border-top: 1px solid var(--line);
-                border-bottom: 1px solid var(--line); min-height: 28px; }
-.strip .gone { position: absolute; top: 0; bottom: 0; left: 0; width: 50%;
-               background: var(--sunk); opacity: .55; }
-.strip .lane { position: relative; height: 28px; }
-.strip .lane + .lane { border-top: 1px dashed var(--line); }
-.strip .line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
-.strip .line.major { background: var(--ink-3); opacity: .45; }
-.strip .hour { position: absolute; bottom: -21px; font-size: 12px; white-space: nowrap;
-               color: var(--ink-3); transform: translateX(-50%);
-               font-variant-numeric: tabular-nums; }
-.strip .now { position: absolute; top: -8px; bottom: -8px; left: 50%; width: 3px;
-              margin-left: -1px; background: var(--gold); border-radius: 2px; z-index: 2; }
-.strip .now-label { position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-                    font-size: 12px; font-weight: 600; color: var(--gold); }
-.strip .tick { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%;
-               transform: translate(-50%, -50%); cursor: pointer; padding: 0; z-index: 1;
-               border: 2px solid var(--sheet); background: var(--quiet); }
-.strip.week .tick { width: 8px; height: 8px; border-width: 1px; }
-.strip .tick.ahead { background: var(--sheet); border: 2px solid var(--gold); }
-.strip .tick.ok { background: var(--ok); }
-.strip .tick.failed, .strip .tick.timed_out, .strip .tick.refused { background: var(--bad); }
-.strip .tick.needs_person, .strip .tick.held { background: var(--needs); }
-.strip .tick.running { background: var(--gold); }
-.strip .tick:hover, .strip .tick:focus-visible { transform: translate(-50%, -50%) scale(1.5); z-index: 3; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0;
-          padding: 0; list-style: none; font-size: 12px; color: var(--ink-3); }
-.legend li::before { content: ""; display: inline-block; width: 9px; height: 9px;
-                     border-radius: 50%; margin-right: 6px; vertical-align: -1px;
-                     background: var(--k); border: 2px solid var(--k); }
-.legend li.ahead::before { background: transparent; }
-.day .empty { color: var(--ink-3); font-size: 14px; margin: 8px 0 0; }
+.strip:focus-visible { outline-offset: 4px; }
+.strip .lane { position: relative; height: 42px; border-top: 2px solid var(--line); }
+.strip .line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); opacity: .45; }
+.strip .line.major { opacity: 1; }
+.strip .hour { position: absolute; bottom: -24px; font-size: 13.5px; white-space: nowrap;
+  color: var(--ink-3); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.strip .now { position: absolute; top: -2px; bottom: -4px; width: 3px; margin-left: -1px;
+  background: var(--accent-ink); z-index: 2; pointer-events: none; }
+.strip .now-label { position: absolute; top: -2px; transform: translateX(-50%);
+  font-size: 13.5px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+.tick { --w: 10px; --h: 24px; width: var(--fit, var(--w)); height: var(--h); border-radius: 0 0 5px 5px; padding: 0;
+  border: 0; background: var(--ink-3); }
+.strip .tick { position: absolute; top: -2px; margin-left: calc(var(--fit, var(--w)) / -2); cursor: pointer; z-index: 1; }
+.strip .tick::after { content: ""; position: absolute; inset: 0 -4px -8px; }   /* easier to hit */
+.strip.week .tick { --w: 6px; }
+.tick.quiet, .tick.missed, .tick.skipped, .tick.busy, .tick.interrupted { --h: 13px; opacity: .75; }
+.tick.ok { background: var(--ok); }
+.tick.failed, .tick.timed_out, .tick.refused { --h: 36px; background: var(--clay); }
+.tick.needs_person, .tick.held { --h: 30px; background: var(--haldi); box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.tick.running { background: var(--accent); }
+.tick.ahead { background: var(--paper); border: 2px solid var(--accent-ink); border-top: 0; }
+/* too many to stand apart: thin strokes instead of hollow ones */
+.strip .thin .tick.ahead { border: 0; background: var(--accent-ink); opacity: .5; }
+.strip .thin .tick::after { inset: 0 0 -8px; }
+.strip .tick:hover, .strip .tick:focus-visible { --fit: 14px; z-index: 3; opacity: 1; }
+.legend { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 20px; margin: 10px 0 0; padding: 0;
+  list-style: none; }
+.legend li { display: flex; gap: 8px; }
+.legend .tick { --w: 8px; flex: none; }
+.legend .tick:is(.ok, .ahead) { --h: 18px; }
+.legend .tick.needs_person { --h: 20px; }
+.legend .tick.failed { --h: 24px; }
+.day .how { margin: 8px 0 0; }
 
-/* -- toolbar, notices -------------------------------------------------- */
-.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.bar h2 { font-size: 20px; margin: 0; font-weight: 650; }
-.bar .grow { flex: 1; }
-.btn { border: 1px solid var(--line); background: var(--sheet); border-radius: 8px;
-       padding: 7px 12px; cursor: pointer; }
-.btn:hover { border-color: var(--ink-3); }
-.btn.main { background: var(--gold); border-color: var(--gold); color: var(--gold-ink);
-            font-weight: 600; }
-.btn.main:hover { filter: brightness(1.06); }
-.btn.link { border: 0; background: none; padding: 4px 6px; color: var(--ink-2); }
-.btn.link:hover { color: var(--ink); text-decoration: underline; }
-.btn.link.danger:hover { color: var(--bad); }
-.run .steps .step { border-top: 1px solid var(--line, #ddd); padding: 6px 0; }
-.run .steps pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; font-size: 12px; margin: 4px 0; }
-.run .steps img { max-width: 100%; margin-top: 4px; }
-.btn[disabled] { opacity: .5; cursor: default; }
-.note { padding: 10px 14px; border-radius: 8px; margin: 0 0 14px;
-        background: var(--sunk); color: var(--ink-2); font-size: 14px; }
-.note.bad { background: rgba(179, 38, 30, .09); color: var(--bad); }
-.hidden { display: none !important; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bar h2 { flex: 1; }
+.trouble { color: var(--clay); font-weight: 600; }
+#where { margin-top: 18px; }
 
-/* -- the new-schedule form --------------------------------------------- */
-form.new { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px;
-           padding: 18px; margin-bottom: 18px; display: grid; gap: 14px; }
-label { display: grid; gap: 5px; font-size: 14px; color: var(--ink-2); }
-label > span { font-weight: 600; color: var(--ink); }
+/* -- the forms --------------------------------------------------------------- */
+form.new, form.change { display: grid; gap: 16px; padding: 20px; border-radius: 12px; background: var(--sunk); }
+form.new { margin-bottom: 26px; }
+form.change { grid-column: 1 / -1; margin-top: 8px; }
+label { display: grid; gap: 5px; }
+label > span { font-weight: 600; }
 input[type=text], input[type=number], select, textarea {
-  width: 100%; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--paper); padding: 8px 10px; }
-textarea { min-height: 76px; resize: vertical; }
-.said { font-size: 14px; min-height: 1.5em; color: var(--ink-2); }
+  width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--sheet); padding: 8px 10px; }
+textarea { min-height: 84px; resize: vertical; }
+.said { min-height: 1.5em; color: var(--ink-2); }
 .said.ok { color: var(--ink); }
-.said.bad { color: var(--bad); }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-details.more summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
-.kind { display: flex; gap: 18px; flex-wrap: wrap; }
-label.pick { display: flex; gap: 6px; align-items: center; font-weight: 600; color: var(--ink); }
+.said.bad { color: var(--clay); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+details.more summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; }
 details.more[open] summary { margin-bottom: 12px; }
-.actions { display: flex; gap: 10px; justify-content: flex-end; }
-/* the Change form, inside a schedule's own row */
-form.change { grid-column: 1 / -1; display: grid; gap: 12px; padding: 14px;
-              border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
-form.change input[type=text], form.change select, form.change textarea { background: var(--sheet); }
+.kind { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+label.pick { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+input[type=radio] { accent-color: var(--accent-ink); width: 18px; height: 18px; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.actions .grow { flex: 1; }
 
-/* -- schedules: rows, not cards ---------------------------------------- */
-.list { border-top: 1px solid var(--line); }
-.item { border-bottom: 1px solid var(--line); padding: 16px 0;
-        display: grid; grid-template-columns: 112px 1fr; gap: 6px 18px; }
-.item .when { font-variant-numeric: tabular-nums; }
-.item .when .t { font-size: 26px; font-weight: 650; line-height: 1.05; display: block;
-                 white-space: nowrap; }
-.item .when .t small { font-size: 13px; font-weight: 600; color: var(--ink-2);
-                       margin-left: 3px; }
-.item .when .d { font-size: 13px; color: var(--ink-3); }
-.item.paused .when .t, .item.done .when .t { color: var(--ink-3); font-size: 18px; }
-.item .what { min-width: 0; }
-.item .prompt { font-weight: 600; overflow-wrap: anywhere; }
-.item .sentence { color: var(--ink-2); font-size: 14px; }
-.item .last { font-size: 14px; color: var(--ink-2); margin-top: 6px;
-              overflow-wrap: anywhere; }
-.item .why { margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
-             background: var(--needs-soft); color: var(--needs); }
-.item .why.mine { background: var(--sunk); color: var(--ink-2); }
-.item .ops { grid-column: 2; display: flex; gap: 2px; flex-wrap: wrap; margin-left: -6px; }
+/* -- schedules: rows, not cards ------------------------------------------------ */
+.heads, .item { display: grid; gap: 4px 24px;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, 2fr); }
+.heads { color: var(--ink-3); font-size: 14.5px; padding-bottom: 8px; }
+.item { border-top: 1px solid var(--line); padding: 16px 0 10px; align-items: start; }
+.item:last-child { border-bottom: 1px solid var(--line); }
+.item > div { min-width: 0; overflow-wrap: anywhere; }
+.item .prompt { font-weight: 600; }
+.item .prompt, .item .sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.item .t { font-variant-numeric: tabular-nums; }
+.item:is(.paused, .done) :is(.prompt, .repeats) { color: var(--ink-2); }
+.item .why { grid-column: 1 / -1; padding: 8px 14px; border-radius: 8px;
+  background: var(--haldi-soft); color: var(--ink); }
+.item .why.mine { background: none; padding: 0; color: var(--ink-3); font-size: 14.5px; }
+.item .ops { grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin-left: -8px; }
 .item.flash { animation: flash 1.2s ease-out; }
-@keyframes flash { from { background: var(--gold-soft); } to { background: transparent; } }
+@keyframes flash { from { background: var(--haldi-soft); } to { background: transparent; } }
 
-.out { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px;
-       padding: 1px 8px; margin-right: 6px; border: 1px solid currentColor; }
+.out { font-weight: 600; color: var(--ink-2); }
 .out.ok { color: var(--ok); }
-.out.quiet, .out.missed, .out.skipped, .out.busy, .out.interrupted { color: var(--quiet); }
-.out.failed, .out.timed_out, .out.refused { color: var(--bad); }
-.out.needs_person, .out.held { color: var(--needs); }
-.out.running { color: var(--gold); }
+.out.failed, .out.timed_out, .out.refused { color: var(--clay); }
+.out.needs_person, .out.held, .out.running { color: var(--accent-ink); }
 
-/* -- history -------------------------------------------------------------- */
-.history { grid-column: 2; margin-top: 8px; border-left: 2px solid var(--line);
-           padding-left: 14px; }
-.run { padding: 6px 0; font-size: 14px; }
-.run .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; cursor: pointer;
-             background: none; border: 0; padding: 0; text-align: left; width: 100%; }
-.run .head .time { color: var(--ink-3); font-variant-numeric: tabular-nums; min-width: 9ch; }
+/* -- history --------------------------------------------------------------------- */
+.history { grid-column: 1 / -1; padding: 6px 0 12px; }
+.run { border-top: 1px solid var(--line); }
+.run .head { display: flex; gap: 4px 14px; align-items: baseline; flex-wrap: wrap; cursor: pointer;
+  background: none; border: 0; padding: 10px 0; text-align: left; width: 100%; }
+.run .head:hover .sum { color: var(--ink); }
+.run .head .time { color: var(--ink-3); font-variant-numeric: tabular-nums; min-width: 9em; }
 .run .head .sum { color: var(--ink-2); overflow-wrap: anywhere; flex: 1; min-width: 12ch; }
-.run .body { margin: 8px 0 4px; padding: 10px 12px; background: var(--sheet);
-             border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap;
-             overflow-wrap: anywhere; font-size: 14px; }
-.run .meta { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+.run .body { margin: 0 0 14px; padding: 14px 16px; background: var(--sunk); border-radius: 10px;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+.run .body .meta { margin-top: 6px; }
+.run .steps .step { border-top: 1px solid var(--line); padding: 8px 0; }
+.run .steps pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto;
+  font: 13.5px/1.45 var(--mono); margin: 4px 0; }
+.run .steps img { max-width: 100%; margin-top: 4px; }
 
-@media (max-width: 620px) {
-  .mark { font-size: 44px; }
-  .state-line { margin-left: 0; text-align: left; }
-  .item { grid-template-columns: 1fr; }
-  .item .ops, .history { grid-column: 1; }
-  .item .when .t { font-size: 20px; display: inline; margin-right: 8px; }
-  .chart { grid-template-columns: minmax(0, 84px) minmax(0, 1fr); column-gap: 8px; }
+.lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  .chart { grid-template-columns: minmax(0, 96px) minmax(0, 1fr); column-gap: 10px; }
+  .chart .name { font-size: 14.5px; }
   .row2 { grid-template-columns: 1fr; }
+  .heads, .keys { display: none; }
+  .item { grid-template-columns: 1fr; }
+  .item .next { display: flex; gap: 6px; }
+  .lab { position: static; width: auto; height: auto; clip: auto; }
+  .btn.link { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .item.flash { animation: none; }
-  .strip .tick:hover, .strip .tick:focus-visible { transform: translate(-50%, -50%); }
-}
+@media (prefers-reduced-motion: reduce) { .item.flash { animation: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="mark" lang="hi"><img class="logo" src="favicon.svg" alt="">समय<small lang="en">samay — the appointed time</small></div>
-    <div class="state-line" id="state">…</div>
+<div class="app">
+<nav class="rail" id="rail" aria-label="The house" data-here="samay" hidden></nav>
+<main class="pane"><div class="view">
+  <span class="word" lang="hi" aria-hidden="true">समय</span>
+  <header class="section-head">
+    <h1>Schedules</h1>
+    <p class="lede" id="state">…</p>
   </header>
 
   <section class="day" aria-labelledby="day-title">
@@ -267,7 +167,7 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       <div class="zoom" role="group" aria-label="Zoom and move">
         <button type="button" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
         <button type="button" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
-        <button type="button" id="to-now" class="to-now" title="Back to now (0)" hidden>Now</button>
+        <button type="button" id="to-now" title="Back to now (0)" hidden>Now</button>
       </div>
     </div>
     <div class="chart">
@@ -275,15 +175,15 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       <div class="strip" id="strip" role="list" tabindex="0"
            aria-label="Timeline: drag or use the arrow keys to move, + and − to zoom"></div>
     </div>
-    <p class="how">Drag the timeline to look further back or ahead; pinch, Ctrl and the wheel, or + and − to zoom.</p>
-    <ul class="legend" aria-label="What the marks mean">
-      <li style="--k: var(--ok)">done</li>
-      <li style="--k: var(--quiet)">nothing new, missed or skipped</li>
-      <li style="--k: var(--needs)">needs you</li>
-      <li style="--k: var(--bad)">failed</li>
-      <li class="ahead" style="--k: var(--gold)">coming up</li>
+    <ul class="legend meta" aria-label="What the marks mean">
+      <li><span class="tick ok"></span>Done</li>
+      <li><span class="tick quiet"></span>Nothing new, missed or skipped</li>
+      <li><span class="tick needs_person"></span>Needs you</li>
+      <li><span class="tick failed"></span>Failed</li>
+      <li><span class="tick ahead"></span>Coming up</li>
     </ul>
-    <p class="empty hidden" id="day-empty"></p>
+    <p class="how meta">Drag to look further back or ahead, pinch to zoom<span class="keys">; with a mouse, Ctrl and the wheel</span>.</p>
+    <p class="meta hidden" id="day-empty"></p>
   </section>
 
   <p class="note bad hidden" id="error" role="alert"></p>
@@ -292,7 +192,7 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     this browser remembers it.</p>
 
   <div class="bar">
-    <h2>Schedules</h2><span class="grow"></span>
+    <h2>All schedules</h2>
     <button class="btn main" id="new-btn" type="button">New schedule</button>
   </div>
 
@@ -320,7 +220,7 @@ form.change input[type=text], form.change select, form.change textarea { backgro
         <select name="notify">
           <option value="when_new">only when there is something new</option>
           <option value="always">every time</option>
-          <option value="never">never — I'll read the history</option>
+          <option value="never">never: I'll read the history</option>
         </select>
       </label>
       <label><span>May use without asking</span>
@@ -351,16 +251,20 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       </div>
     </details>
     <div class="actions">
-      <button class="btn" type="button" id="cancel">Cancel</button>
       <button class="btn main" type="submit">Add schedule</button>
+      <button class="btn" type="button" id="cancel">Cancel</button>
     </div>
   </form>
 
+  <div class="heads" id="heads" aria-hidden="true"><span>Schedule</span><span>Repeats</span><span>Next</span><span>Last time</span></div>
   <div class="list" id="list"></div>
   <p class="note hidden" id="empty">No schedules yet. Add one, or ask your agent:
     “check my mail every two hours and tell me if anything needs me.”</p>
+  <p class="meta" id="where"></p>
+</div></main>
 </div>
 
+<script src="house.js"></script>
 <script>
 (() => {
   "use strict";
@@ -419,24 +323,11 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     return dayName.format(date);
   }
   const when = (iso) => { const d = new Date(iso); return `${dayWord(d)} ${clock.format(d)}`; };
-  // "8:00" large and "AM" small, so a 12-hour clock never wraps the column.
-  function bigTime(date) {
-    const box = el("span", "t");
-    let main = "", period = "";
-    clock.formatToParts(date).forEach((part) => {
-      if (part.type === "dayPeriod") period = part.value;
-      else main += part.value;
-    });
-    box.append(document.createTextNode(main.trim()));
-    if (period) box.append(el("small", null, period));
-    return box;
-  }
-
   const OUTCOME = {
-    ok: "done", quiet: "nothing new", failed: "failed", needs_person: "needs you",
-    timed_out: "too long", busy: "browser busy", held: "waiting for you",
-    missed: "missed", skipped: "skipped", interrupted: "interrupted", running: "running",
-    refused: "not allowed",
+    ok: "Done", quiet: "Nothing new", failed: "Failed", needs_person: "Needs you",
+    timed_out: "Took too long", busy: "Browser was busy", held: "Waiting for you",
+    missed: "Missed", skipped: "Skipped", interrupted: "Interrupted", running: "Running now",
+    refused: "Not allowed",
   };
   const chip = (outcome) => el("span", "out " + outcome, OUTCOME[outcome] || outcome);
 
@@ -604,20 +495,13 @@ form.change input[type=text], form.change select, form.change textarea { backgro
                                             return t >= Math.max(now, from) && t <= to; }));
 
     const following = view.center === null;
-    strip.append(el("span", "side past", following && half === DAY ? "← last 24 hours"
-                                         : following && half === 7 * DAY ? "← last 7 days" : "← earlier"),
-                 el("span", "side future", following && half === DAY ? "next 24 hours →"
-                                           : following && half === 7 * DAY ? "next 7 days →" : "later →"));
     const nowIn = now >= from && now <= to;
     if (nowIn) {
-      const label = el("span", "now-label", "now");
+      const label = el("span", "now-label", `Now, ${clock.format(new Date(now))}`);
       label.style.left = at(now);
       strip.append(label);
     }
     const field = el("div", "field");
-    const gone = el("div", "gone");
-    gone.style.width = Math.max(0, Math.min(100, (now - from) / span * 100)) + "%";
-    field.append(gone);
 
     // Day: a line every hour, darker and labelled every six (every twelve
     // on a phone; midnight by its day). Week: a line at each midnight, and
@@ -676,23 +560,30 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       count += 1;
     };
     rows.forEach((card) => {
-      const name = el("button", "name" + (card.state === "paused" ? " paused" : ""), card.prompt);
+      const name = el("button", "name" + (card.state === "paused" ? " paused" : ""), nameOf(card));
       name.type = "button";
       name.title = card.prompt;
       name.addEventListener("click", () => focusItem(card.id));
       names.append(name);
       const lane = el("div", "lane");
-      const what = short(card.prompt, 60);
+      const what = short(nameOf(card), 60);
+      // as wide as its closest two marks allow
+      const times = [...(ran.get(card.id) || []).map((x) => x.t),
+        ...(card.upcoming || []).map((iso) => new Date(iso).getTime()).filter((t) => t >= now)].sort((a, b) => a - b);
+      const closest = Math.min(...times.slice(1).map((t, i) => t - times[i]).filter((d) => d > 5 * 60000)) / gap;
+      const fit = Math.max(2, Math.min(byDay ? 6 : 10, closest * .6));
+      lane.style.setProperty("--fit", `${fit.toFixed(1)}px`);
+      lane.classList.toggle("thin", fit < 6);
       (ran.get(card.id) || []).forEach(({ t, run }) => {
         const said = OUTCOME[run.outcome] || run.outcome;
-        mark(lane, t, run.outcome, `${when(new Date(t).toISOString())} — ${said} — ${what}`
+        mark(lane, t, run.outcome, `${when(new Date(t).toISOString())}. ${said}. ${what}`
           + (run.summary ? `\n${short(run.summary, 140)}` : ""),
           () => { open.add(card.id); refresh().then(() => focusItem(card.id)).catch(showError); });
       });
       (card.upcoming || []).forEach((iso) => {
         const t = new Date(iso).getTime();
         if (t < Math.max(now, from) || t > to) return;
-        mark(lane, t, "ahead", `${when(iso)} — coming up — ${what}`, () => focusItem(card.id));
+        mark(lane, t, "ahead", `${when(iso)}. Coming up. ${what}`, () => focusItem(card.id));
       });
       field.append(lane);
     });
@@ -728,36 +619,64 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     const list = $("list");
     list.replaceChildren();
     $("empty").classList.toggle("hidden", cards.length > 0);
+    $("heads").classList.toggle("hidden", !cards.length);
     const order = { active: 0, paused: 1, done: 2 };
     cards.sort((a, b) => (order[a.state] - order[b.state])
       || String(a.next_at || "~").localeCompare(String(b.next_at || "~")));
     cards.forEach((card) => list.append(item(card)));
   }
 
+  // "every 2h -- next: ..." said as the list needs it: the repeat alone,
+  // and its time zone only when it isn't this browser's
+  function repeatsOf(card) {
+    const words = card.sentence.split(" -- next")[0].replace(/ \([^()]*\/[^()]*\)$/, "");
+    const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return words[0].toUpperCase() + words.slice(1)
+      + (card.tz && card.tz !== mine ? ` (${card.tz})` : "");
+  }
+  const ROADS = { vidhi: "A routine", tests: "Kept tests", doctor: "Sarathi's doctor",
+                  backup: "Sarathi's backup" };
+  // the kept tests, the doctor and the backup have no words of their own
+  const OWN = new Set(["tests", "doctor", "backup"]);
+  const nameOf = (card) => OWN.has(card.runner) ? ROADS[card.runner] : card.prompt;
+  function whose(card) {
+    if (OWN.has(card.runner)) return "No agent";
+    const agent = String(card.agent || "").replace(/\/+$/, "").split("/").pop();
+    return ROADS[card.runner] || [agent ? `${agent[0].toUpperCase()}${agent.slice(1)} agent` : "",
+      card.runner === "dvara" && card.owner ? `for ${card.owner}` : ""].filter(Boolean).join(", ");
+  }
+
   function item(card) {
     const row = el("article", "item " + card.state);
     row.dataset.id = card.id;
-    const whenBox = el("div", "when");
-    if (card.state === "active" && card.next_at) {
-      const next = new Date(card.next_at);
-      whenBox.append(bigTime(next), el("span", "d", dayWord(next)));
-    } else {
-      whenBox.append(el("span", "t", card.state === "paused" ? "Paused" : "Finished"));
-    }
     const what = el("div", "what");
-    what.append(el("div", "prompt", card.prompt), el("div", "sentence", card.sentence));
-    const last = card.last_run;
-    if (last) {
-      const line = el("div", "last");
-      line.append(chip(last.outcome), document.createTextNode(
-        `${when(last.started_at || last.due_at)}${last.summary ? " — " + last.summary : ""}`));
-      what.append(line);
+    const ask = el("div", "prompt", nameOf(card));
+    ask.title = card.prompt;
+    what.append(ask);
+    const who = whose(card);
+    if (who) what.append(el("div", "meta", who));
+    const repeats = el("div", "repeats", repeatsOf(card));
+    const next = el("div", "next");
+    next.append(el("span", "lab", "Next: "));
+    if (card.state === "active" && card.next_at) {
+      const at = new Date(card.next_at), day = dayWord(at);
+      next.append(el("div", "t", clock.format(at)), el("div", "meta", day[0].toUpperCase() + day.slice(1)));
     } else {
-      what.append(el("div", "last", "Hasn't run yet."));
+      next.append(el("div", "meta", card.state === "paused" ? "Paused" : "Finished"));
     }
+    const lastBox = el("div", "last"), run = card.last_run;
+    if (run) {
+      const line = el("div");
+      line.append(chip(run.outcome), " ", el("span", "meta", when(run.started_at || run.due_at)));
+      lastBox.append(line);
+      if (run.summary) lastBox.append(el("div", "sum", run.summary));
+    } else {
+      lastBox.append(el("div", "meta", "Hasn't run yet"));
+    }
+    row.append(what, repeats, next, lastBox);
     if (card.paused_because) {
       const mine = card.paused_because === "paused by you";
-      what.append(el("div", mine ? "why mine" : "why", card.paused_because));
+      if (!mine) row.append(el("div", "why", card.paused_because));
     }
 
     const ops = el("div", "ops");
@@ -775,32 +694,17 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     if (card.state !== "done") op("Run now", () => api("POST", `schedules/${card.id}/run`));
     if (card.state === "active") op("Pause", () => api("POST", `schedules/${card.id}/pause`));
     if (card.state === "paused") op("Resume", () => api("POST", `schedules/${card.id}/resume`));
-    // a limit is a guess made before the first run; a run that keeps
-    // ending "too long" is given more here, from its next run
-    if (card.state !== "done") op(`Time: ${Math.round(card.time_limit / 60)} min`, async () => {
-      const said = prompt("Minutes of work each run gets (1 to 60). " +
-        `Its questions get ${card.wait} min on top.`, Math.round(card.time_limit / 60));
-      if (said === null || said.trim() === "") return;
-      const minutes = Number(said);
-      if (!Number.isInteger(minutes)) throw new Error("say a whole number of minutes");
-      await api("POST", `schedules/${card.id}/limits`, { time_limit: minutes * 60 });
-    });
     op(changing === card.id ? "Close" : "Change", async () => {
       if (changing === card.id) { changing = null; draft = {}; return; }
       changing = card.id;
       draft = { prompt: card.prompt, when: card.when_text, notify: card.notify,
-                phone_name: card.phone_name || "" };
+                phone_name: card.phone_name || "",
+                minutes: String(Math.round(card.time_limit / 60)) };
     });
     op(open.has(card.id) ? "Hide history" : "History", async () => {
       if (open.has(card.id)) open.delete(card.id); else open.add(card.id);
     });
-    op("Delete", async () => {
-      if (!confirm(`Delete this schedule and its history?\n\n${card.prompt}`)) return;
-      await api("DELETE", `schedules/${card.id}`);
-      open.delete(card.id);
-    }, "danger");
-
-    row.append(whenBox, what, ops);
+    row.append(ops);
     if (changing === card.id) row.append(changeForm(card));
     if (open.has(card.id)) {
       const box = el("div", "history", "Loading…");
@@ -818,10 +722,10 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     const box = (label, input) => { const l = el("label"); l.append(el("span", null, label), input); return l; };
     const ask = el("textarea"); ask.name = "prompt"; ask.value = draft.prompt;
     const whenIn = el("input"); whenIn.type = "text"; whenIn.name = "when"; whenIn.value = draft.when;
-    const said = el("div", "said", card.sentence);
+    const said = el("div", "said ok", card.sentence.replace(" -- next", ". Next"));
     const notify = el("select"); notify.name = "notify";
     [["when_new", "only when there is something new"], ["always", "every time"],
-     ["never", "never — I'll read the history"]].forEach(([v, t]) => {
+     ["never", "never: I'll read the history"]].forEach(([v, t]) => {
       const o = el("option", null, t); o.value = v; o.selected = draft.notify === v; notify.append(o); });
     f.append(box(card.runner === "vidhi" ? "Routine" : "What should it do each time?", ask),
              box("When", whenIn), said, box("Tell me", notify));
@@ -831,9 +735,15 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       phone.placeholder = "empty for your only phone";
       f.append(box("Which phone", phone));
     }
+    // a limit is a guess made before the first run; a run that keeps
+    // ending "took too long" is given more here, from its next run
+    const minutes = el("input"); minutes.type = "number"; minutes.min = 1; minutes.max = 60;
+    minutes.value = draft.minutes;
+    f.append(box("Minutes each run may take", minutes),
+             el("div", "meta", `A question it asks you waits ${card.wait} min on top of that.`));
     f.addEventListener("input", () => {
       draft = { prompt: ask.value, when: whenIn.value, notify: notify.value,
-                phone_name: phone ? phone.value : "" };
+                phone_name: phone ? phone.value : "", minutes: minutes.value };
     });
     let timer = 0;
     whenIn.addEventListener("input", () => {
@@ -843,7 +753,7 @@ form.change input[type=text], form.change select, form.change textarea { backgro
         if (!text) { said.className = "said"; said.textContent = ""; return; }
         try {
           const r = await api("POST", "preview", { when: text, tz: card.tz });
-          said.className = "said ok"; said.textContent = r.sentence;
+          said.className = "said ok"; said.textContent = r.sentence.replace(" -- next", ". Next");
         } catch (e) { said.className = "said bad"; said.textContent = e.message; }
       }, 350);
     });
@@ -851,7 +761,17 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     const cancel = el("button", "btn", "Cancel"); cancel.type = "button";
     cancel.addEventListener("click", () => { changing = null; draft = {}; drawList(last.schedules); });
     const save = el("button", "btn main", "Save changes"); save.type = "submit";
-    actions.append(cancel, save);
+    const gone = el("button", "btn danger", "Delete"); gone.type = "button";
+    gone.addEventListener("click", async () => {
+      if (!confirm(`Delete this schedule and its history?\n\n${nameOf(card)}`)) return;
+      try {
+        clearError();
+        await api("DELETE", `schedules/${card.id}`);
+        changing = null; draft = {}; open.delete(card.id);
+        await refresh();
+      } catch (e) { showError(e); }
+    });
+    actions.append(save, cancel, el("span", "grow"), gone);
     f.append(actions);
     f.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -860,14 +780,18 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       if (whenIn.value.trim() !== card.when_text) body.when = whenIn.value.trim();
       if (notify.value !== card.notify) body.notify = notify.value;
       if (phone && phone.value.trim() !== (card.phone_name || "")) body.phone_name = phone.value.trim();
-      if (!Object.keys(body).length) { changing = null; draft = {}; drawList(last.schedules); return; }
+      const given = Number(minutes.value), longer = given !== Math.round(card.time_limit / 60);
+      if (longer && !(Number.isInteger(given) && given >= 1 && given <= 60)) {
+        showError(new Error("minutes each run may take: a whole number, 1 to 60")); return; }
+      if (!Object.keys(body).length && !longer) { changing = null; draft = {}; drawList(last.schedules); return; }
       save.disabled = true;
       try {
         clearError();
-        const changed = await api("POST", `schedules/${card.id}/edit`, body);
+        if (Object.keys(body).length) await api("POST", `schedules/${card.id}/edit`, body);
+        if (longer) await api("POST", `schedules/${card.id}/limits`, { time_limit: given * 60 });
         changing = null; draft = {};
         await refresh();
-        focusItem(changed.id);
+        focusItem(card.id);
       } catch (e) { showError(e); }
       finally { save.disabled = false; }
     });
@@ -952,16 +876,26 @@ form.change input[type=text], form.change select, form.change textarea { backgro
   }
 
   // -- the state line ----------------------------------------------------------
-  function drawState(status) {
+  function drawState(status, cards) {
     const line = $("state");
-    line.replaceChildren();
-    const dot = el("span", "dot" + (status.serving ? " on" : ""));
-    const c = status.schedules || {};
-    line.append(dot, el("b", null, status.serving ? "Clock running" : "Clock stopped"),
-      document.createTextNode(`. ${c.active || 0} active, ${c.paused || 0} paused. `),
-      document.createTextNode(status.dvara
-        ? "Answers go to your channels through Dvara."
-        : "Answers are kept here; nothing is sent."));
+    line.classList.toggle("trouble", !status.serving);
+    const next = cards.filter((c) => c.state === "active" && c.next_at)
+      .sort((a, b) => a.next_at.localeCompare(b.next_at))[0];
+    const said = [];
+    if (!status.serving) said.push("The clock isn't running, so nothing will start.");
+    else if (next) {
+      const words = short(nameOf(next), 48).replace(/\s+\S*…$/, "…").replace(/[.\s]+$/, "");
+      said.push(`Next, ${when(next.next_at)}: ${words}${words.endsWith("…") ? "" : "."}`);
+    }
+    const stuck = cards.filter((c) => c.state !== "done" && c.last_run
+      && ["needs_person", "held"].includes(c.last_run.outcome)).length;
+    const broke = cards.filter((c) => c.state !== "done" && c.last_run
+      && ["failed", "timed_out", "refused"].includes(c.last_run.outcome)).length;
+    if (stuck) said.push(stuck === 1 ? "One needs you." : `${stuck} need you.`);
+    if (broke) said.push(broke === 1 ? "One didn't work last time." : `${broke} didn't work last time.`);
+    line.textContent = said.join(" ");
+    $("where").textContent = status.dvara ? "Answers go to your channels through Dvara."
+                                          : "Answers are kept here; nothing is sent.";
   }
 
   // -- the form ----------------------------------------------------------------
@@ -1021,7 +955,7 @@ form.change input[type=text], form.change select, form.change textarea { backgro
     previewTimer = setTimeout(async () => {
       try {
         const result = await api("POST", "preview", { when: text });
-        said.className = "said ok"; said.textContent = result.sentence;
+        said.className = "said ok"; said.textContent = result.sentence.replace(" -- next", ". Next");
       } catch (e) { said.className = "said bad"; said.textContent = e.message; }
     }, 350);
   });
@@ -1058,7 +992,7 @@ form.change input[type=text], form.change select, form.change textarea { backgro
       api("GET", "status"), api("GET", `schedules?ahead=${ahead}`),
       api("GET", `runs?since=${encodeURIComponent(since)}&limit=500`)]);
     $("no-token").classList.add("hidden");
-    drawState(status);
+    drawState(status, list.schedules);
     last = { schedules: list.schedules, runs: past.runs };
     drawDay(list.schedules, past.runs);
     // not under the person's fingers: a Change form on screen stays as typed

@@ -14,12 +14,16 @@ the bytes a browser would send and get back.
 from __future__ import annotations
 
 import json
+import re
+import shutil
+import subprocess
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import UTC, datetime, timedelta
+from importlib.resources import files
 
 import pytest
 
@@ -75,6 +79,39 @@ def add(server, **kw):
     return card
 
 
+class TestTheHousesMenu:
+    """house.js: Sarathi says where it is when it opens the page. Only an
+    address on this same computer is kept, so a link made elsewhere can't
+    leave a menu that leads to somebody's copy of the house."""
+
+    @pytest.mark.parametrize("house,kept", [
+        ("http://127.0.0.1:8790", True), ("http://localhost:8790", True),
+        ("http://evil.example", False), ("http://127.0.0.1.evil.example", False),
+        ("javascript:alert(1)", False)])
+    def test_only_this_computers_address_is_kept(self, house, kept):
+        node = shutil.which("node", path="/usr/bin:/usr/local/bin:/bin")
+        if node is None:
+            pytest.skip("node is not installed")
+        script = files("samay").joinpath("static/house.js").read_text()
+        hash_ = "#" + urllib.parse.urlencode(
+            {"token": TOKEN, "house": house, "menu": "samay:Schedules"})
+        done = subprocess.run([node, "-e", """
+            const box = {}; let left = "";
+            const location = { hash: HASH, hostname: "127.0.0.1", pathname: "/", search: "" };
+            const localStorage = { setItem: (k, v) => { box[k] = v; }, getItem: (k) => box[k] };
+            const history = { replaceState: (a, b, url) => { left = url; } };
+            const document = { getElementById: () => null };
+            SCRIPT
+            console.log(JSON.stringify({ box, left }));
+            """.replace("HASH", json.dumps(hash_)).replace("SCRIPT", script)],
+            capture_output=True, text=True, timeout=20)
+        assert done.returncode == 0, done.stderr
+        said = json.loads(done.stdout)
+        assert bool(said["box"]) is kept
+        # the key stays for the page to take; where the house is does not
+        assert TOKEN in said["left"] and "house" not in said["left"]
+
+
 class TestTheToken:
     def test_the_page_needs_none_and_holds_no_data(self, site):
         add(site, prompt="water the ferns on the balcony")
@@ -88,6 +125,25 @@ class TestTheToken:
         with urllib.request.urlopen(site.url.rstrip("/") + "/favicon.svg", timeout=10) as response:
             assert response.headers["Content-Type"] == "image/svg+xml"
             assert response.read().startswith(b"<svg")
+
+    def test_everything_the_page_names_is_served_from_here(self, site):
+        # Its look, its menu and its fonts are this program's own files:
+        # nothing is fetched from anywhere else, and nothing else is served.
+        def get(name):
+            with urllib.request.urlopen(site.url.rstrip("/") + name, timeout=10) as res:
+                return res.headers, res.read()
+        page = get("/")[1].decode()
+        css = get("/house.css")[1].decode()
+        named = re.findall(r'(?:href|src)="([^"#]+)"', page) + re.findall(r'url\("([^"]+)"\)', css)
+        assert {"house.css", "house.js", "favicon.svg", "fonts/mulish.woff2"} <= set(named)
+        assert not [n for n in named if "//" in n]
+        for name in named:
+            headers, body = get("/" + name)
+            assert body
+            if name.endswith(".woff2"):
+                assert headers["Content-Type"] == "font/woff2" and body[:4] == b"wOF2"
+        with pytest.raises(urllib.error.HTTPError):
+            get("/fonts/OFL.txt")
 
     @pytest.mark.parametrize("token", [None, "wrong-token-of-enough-length"])
     def test_every_api_call_without_it_is_refused(self, site, token):
