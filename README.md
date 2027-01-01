@@ -517,7 +517,7 @@ Check has **Back up every night**. See
 
 **A routine, started on time** (`--runner vidhi`). A routine is steps a
 person drew once in [Vidhi](https://github.com/kunwarmahen/vidhi): a
-morning brief that fetches three things side by side and writes them
+morning brief that fetches four things side by side and writes them
 into one message. The schedule's prompt is the routine's name, and this
 road runs `vidhi start NAME --as PERSON --by samay:ID`, which only adds
 a run; Vidhi runs its steps and tells the person what it found.
