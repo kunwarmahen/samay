@@ -142,8 +142,9 @@ class TestTheToken:
             assert body
             if name.endswith(".woff2"):
                 assert headers["Content-Type"] == "font/woff2" and body[:4] == b"wOF2"
-        with pytest.raises(urllib.error.HTTPError):
+        with pytest.raises(urllib.error.HTTPError) as refused:
             get("/fonts/OFL.txt")
+        refused.value.close()
 
     @pytest.mark.parametrize("token", [None, "wrong-token-of-enough-length"])
     def test_every_api_call_without_it_is_refused(self, site, token):

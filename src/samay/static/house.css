@@ -84,6 +84,7 @@ a { color: var(--accent-ink); }
 
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: -6px 0 24px; }
 .section-head h1 { font: 700 42px/1.1 var(--title); }
+h1, h2, h3 { font-variant-numeric: lining-nums !important; }
 .lede { margin: 0; flex: 1 1 280px; color: var(--ink-2); max-width: 70ch; }
 h2 { font: 700 27px/1.15 var(--title); }
 
@@ -102,6 +103,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .note { padding: 12px 16px; border-radius: 10px; margin: 0 0 18px; background: var(--sunk); color: var(--ink-2); }
 .note.bad { background: var(--clay-soft); color: var(--clay); }
 .meta { color: var(--ink-3); font-size: 14.5px; }
+
+/* -- a page's own views, one shown at a time --------------------------------- */
+.tabs { display: flex; gap: 4px 26px; margin: 0 0 26px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 2px solid var(--line); }
+.tabs button { flex: none; min-height: 44px; padding: 4px 2px; border: 0; background: none; cursor: pointer;
+  font-weight: 600; color: var(--ink-2); border-bottom: 4px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button:focus-visible { outline-offset: -3px; }
+.tabs button[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
 
 /* -- the house's menu ------------------------------------------------------ */
 .rail[hidden] { display: none; }
@@ -128,6 +138,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); }
   .rail > a { width: 72px; }
   .rail-programs { display: none; }
+  .tabs { column-gap: 15px; }
+  .tabs button { font-size: 15.5px; }
   .word { font-size: 58px; }
   .section-head h1 { font-size: 35px; }
 }
