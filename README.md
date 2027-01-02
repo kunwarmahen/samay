@@ -691,7 +691,7 @@ src/samay/
 ## Status
 
 The clock, the records, the rules above, all four roads, the page and the
-agent's tools all work, and are covered by 295 tests. The API is not
+agent's tools all work, and are covered by 301 tests. The API is not
 stable.
 
 Not here yet:
@@ -708,3 +708,6 @@ uv run pytest -q          # offline: a fake clock, a fake runner, a fake yantra,
                           #   a fake Dvara and the page's own server on local
                           #   sockets, and samay mcp as a real process
 ```
+
+GitHub runs the same on every push and pull request, on a clean machine with
+no key and no model; a failed run says which test broke on its own page.
