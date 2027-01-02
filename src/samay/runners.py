@@ -518,7 +518,7 @@ class DoctorRunner:
                               min(schedule.time_limit, DOCTOR_TIMEOUT))
         except Exception as exc:          # unreachable, refused, not JSON
             return RunResult(ok=False, stop_reason="error",
-                             detail=f"the doctor didn't answer: {exc}")
+                             detail=f"the doctor didn't answer: {_why(exc)}")
         if not isinstance(data, dict) or data.get("format") != DOCTOR_FORMAT:
             got = data.get("format") if isinstance(data, dict) else None
             return RunResult(ok=False, stop_reason="error", detail=(

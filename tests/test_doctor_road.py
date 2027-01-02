@@ -9,6 +9,9 @@ doesn't know, is a failed run with why -- never a quiet one.
 
 from __future__ import annotations
 
+import io
+import urllib.error
+
 import pytest
 from test_runners import schedule
 
@@ -74,6 +77,15 @@ def test_an_unreachable_or_unknown_doctor_fails_out_loud():
         schedule(runner="doctor"), "x")
     assert not result.ok and "connection refused" in result.detail
     assert not run({"format": "sarathi.doctor.v9"}).ok
+
+
+def test_a_doctor_that_broke_says_its_own_words():
+    def broke(url, token, timeout):
+        raise urllib.error.HTTPError(url, 500, "Internal Server Error", {}, io.BytesIO(
+            b'{"detail": "the check itself failed: ImportError: no probes"}'))
+    result = DoctorRunner(url="http://x", token="t", fetch=broke).run(
+        schedule(runner="doctor"), "x")
+    assert not result.ok and "ImportError: no probes" in result.detail
 
 
 def test_the_key_goes_in_a_header(monkeypatch):
